@@ -1,6 +1,6 @@
 import CakePrecision
 
-/-! External specification check for fdc7d12. The statement below uses recursion on
+/-! External specification check for the query bounds. The statement below uses recursion on
 a query allowance, no reachability predicate, no minimum, and explicit value tests.
 The original theorems are used in the proofs of the bridges. -/
 
@@ -218,20 +218,18 @@ theorem runLower (hU : UniqueCuts V) (h : Pass true false ε P.step V q []) :
 /-- A direct statement of the high-precision bounds. The leftmost-only
 lower bound requires only additive perfection. The upper bound includes
 exact proportionality and works with either cut rule. -/
-theorem paper_bounds (hn : 3000 ≤ n) (he : 0 < ε) (hu : (n:ℝ)^2*ε ≤ 1) :
+theorem paper_bounds (hn : 2 ≤ n) (he : 0 < ε) (hu : (n:ℝ)^2*ε ≤ 1) :
     (∀ (q : ℕ) (step : List ℝ → RWAction n),
       (∀ V : Vals n, normalized V → Pass true false ε step V q []) →
       (n:ℝ)^3 * Real.log (1/ε) ≤ 8000000000000 * q) ∧
     (∃ (q : ℕ) (step : List ℝ → RWAction n),
       (q:ℝ) ≤ 180 * (n:ℝ)^3 * Real.log (1/ε) ∧
       ∀ V : Vals n, normalized V → ∀ left, Pass left true ε step V q []) := by
-  obtain ⟨h1,h2,_⟩ := high_logs hn he hu
+  have h1 := (high_logs hn he hu).1
   constructor
   · intro q step h
-    have hb := lower_rate (P := ⟨step⟩) (q := q) hn he h1
+    exact high_lower (P := ⟨step⟩) (q := q) hn he hu
       (fun V hn' hU => runLower hU (h V hn'))
-    have h0 : 0 ≤ (n:ℝ)^3 := by positivity
-    linarith only [hb,mul_le_mul_of_nonneg_left h2 h0]
   · have hpos : 0 < n := by omega
     obtain ⟨_,⟨P,hP⟩,_⟩ := attained hpos he (eps_le hpos he h1)
     exact ⟨Qprop n ε,P.step,(high_precision_theta hn he hu).2.2,
@@ -364,15 +362,12 @@ theorem densityBridge (h : ∀ W : Vals n, normalized W → (∀ i, IsPosPiecewi
 /-- Even a protocol promised normalized strictly positive piecewise-constant
 densities and leftmost answers must pay the lower bound. No common bound on
 the number of density intervals is imposed. -/
-theorem density_lower (hn : 3000 ≤ n) (he : 0 < ε) (hu : (n:ℝ)^2*ε ≤ 1)
+theorem density_lower (hn : 2 ≤ n) (he : 0 < ε) (hu : (n:ℝ)^2*ε ≤ 1)
     (q : ℕ) (step : List ℝ → RWAction n)
     (h : ∀ V : Vals n, normalized V → (∀ i, IsPosPiecewiseConst (V i)) →
       Pass true false ε step V q []) :
     (n:ℝ)^3 * Real.log (1/ε) ≤ 8000000000000 * q := by
-  obtain ⟨h1,h2,_⟩ := high_logs hn he hu
-  have hb := lower_rate hn he h1 (densityBridge (P := ⟨step⟩) h)
-  have h0 : 0 ≤ (n:ℝ)^3 := by positivity
-  linarith only [hb,mul_le_mul_of_nonneg_left h2 h0]
+  exact high_lower hn he hu (densityBridge (P := ⟨step⟩) h)
 
 theorem nonempty_inputs (n : ℕ) :
     ∃ V : Vals n, normalized V ∧ ∀ i, IsPosPiecewiseConst (V i) :=
@@ -381,7 +376,8 @@ theorem nonempty_inputs (n : ℕ) :
 
 /-- The wider range has two distinct bounds. It does not assert a matching
 asymptotic rate throughout that range. -/
-theorem general_paper_bounds (hn : 3000 ≤ n) (he : 0 < ε) (hu : (n:ℝ)*ε ≤ 1) :
+theorem general_paper_bounds (hn : 2 ≤ n) (he : 0 < ε) (hu : (n:ℝ)*ε ≤ 1)
+    (hhalf : ε < 1/2) :
     (∀ (q : ℕ) (step : List ℝ → RWAction n),
       (∀ V : Vals n, normalized V → (∀ i, IsPosPiecewiseConst (V i)) →
         Pass true false ε step V q []) →
@@ -392,10 +388,10 @@ theorem general_paper_bounds (hn : 3000 ≤ n) (he : 0 < ε) (hu : (n:ℝ)*ε �
       ∀ V : Vals n, normalized V → ∀ left, Pass left true ε step V q []) := by
   constructor
   · intro q step h
-    exact lower_rate hn he hu (densityBridge (P := ⟨step⟩) h)
+    exact lower_rate_all hn he hu hhalf (densityBridge (P := ⟨step⟩) h)
   · have hpos : 0 < n := by omega
     obtain ⟨_,⟨P,hP⟩,_⟩ := attained hpos he (eps_le hpos he hu)
-    exact ⟨Qprop n ε,P.step,(general_bounds hn he hu).2.2,
+    exact ⟨Qprop n ε,P.step,(general_bounds hn he hu hhalf).2.2,
       fun V hn' left => runUpper (hP V hn') left⟩
 
 end CakeAudit

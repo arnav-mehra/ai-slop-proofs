@@ -61,15 +61,15 @@ lemma variation (h : Arena a θ A c L) {Y : Set ℝ} (hy : MeasurableSet Y)
       freeCost,boundary,load,weightAt]
   · simp [share,focus,freeCost,hm,boundary]
 
-lemma boundary_bound (h : Arena a θ A c L) (hx : Terminal L ε X)
+lemma boundary_bound (h : Arena a θ A c L) {locals : Prop} (hx : Terminal L ε X locals)
     (hg : 0 < g) (hc : 2*c ≤ g) (j : Fin n) :
     total L (boundary (X j)) ≤ 8*ε := by
   have hy := (hx.1.1 j).measurableSet
   have hi (i : Fin g) : total L (freeCost (X j) i) ≤ 2*ε := by
     obtain ⟨v,hv,ev⟩ := h.realize _ (focused h hy i true)
     obtain ⟨w,hw,ew⟩ := h.realize _ (focused h hy i false)
-    have H := abs_le.mp (hx.2.2 _ _ hv j)
-    have K := abs_le.mp (hx.2.2 _ _ hw j)
+    have H := abs_le.mp (hx.2.2 (.inl i) (.inl rfl) _ hv j)
+    have K := abs_le.mp (hx.2.2 (.inl i) (.inl rfl) _ hw j)
     rw [ev _ hy] at H
     rw [ew _ hy] at K
     rw [← tot_congr (variation h hy i),tot_sub]
@@ -102,7 +102,7 @@ lemma boundary_bound (h : Arena a θ A c L) (hx : Terminal L ε X)
 def colored (C : Tile b g → Fin n) (j : Fin n) (t : Tile b g) :=
   if C t = j then t.len else 0
 
-theorem coloring (h : Arena a θ A c L) (hx : Terminal L ε X) :
+theorem coloring (h : Arena a θ A c L) {locals : Prop} (hx : Terminal L ε X locals) :
     ∃ C, ∀ t ∈ L, ∀ j, |colored C j t - portion (X j) t| ≤ boundary (X j) t := by
   classical
   have aux (t : Tile b g) (ht : t ∈ L) : ∃ j, 0 < portion (X j) t := by

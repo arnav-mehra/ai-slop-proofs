@@ -13,7 +13,6 @@ structure Params (a θ : ℝ) (A : Rows b g) (c k : ℕ) : Prop where
   hk : (2:ℝ)^k*θ^63 ≤ 1
   hg : 0 < g
   hc : 0 < c
-  zero : ∀ j, dot (A j) (fun _ => 1) = 0
   dirs : Directions A c
 
 lemma bisect {p x y r : ℝ} {j : Fin b} {f : Vec g}

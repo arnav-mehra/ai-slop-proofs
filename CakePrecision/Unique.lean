@@ -24,15 +24,15 @@ lemma mixed_reply {F : CakeValuation → CakeValuation} (hm : MixLaw F ε)
     have et : (F (W i)).val (Icc x y) = t := by rw [hm,ew,← hm,eq]
     exact ⟨h0,h1,ht,et.ge.trans ((F (W i)).val_mono (Icc_subset_Icc_right hy')),hy,hy',et⟩
 
-lemma WorksUnique.play (hP : WorksUnique P q ε)
-    (he : 0 < ε) (hu : ε ≤ 1) : Play n (2*ε) q := by
+lemma WorksUnique.playWith (locals : Prop) (hP : WorksUnique P q ε)
+    (he : 0 < ε) (hu : ε ≤ 1) : PlayWith locals n (2*ε) q := by
   choose F hm using mix_exists he hu
   have law : MixLaw F ε := hm
   intro b g c k a θ A L ρ hr hp h
   have aux (f : ℕ) (L : Board b g) (rs : List ℝ) (hf : q < rs.length + f)
       (hL : Arena a θ A c L)
       (hrun : ∀ V : Profile n, (∀ j, Fits L (ρ j) (V j)) → IsReachableTranscript P (F ∘ V) rs) :
-      ∃ M X, Arena a θ A c M ∧ Terminal M (2*ε) (n := n) X ∧
+      ∃ M X, Arena a θ A c M ∧ Terminal M (2*ε) (n := n) X locals ∧
         total M (price a c k) + 64*rs.length ≤ total L (price a c k) + 64*q := by
     induction f generalizing L rs with
     | zero =>
@@ -52,8 +52,8 @@ lemma WorksUnique.play (hP : WorksUnique P q ε)
             Perfect (2*ε) W X := law.undo he (fun j => (hw j).1) ((H W hw).2.2 X hX)
         have hg := all V hV
         refine ⟨L,X,hL,⟨hg.1,hg.2.1,?_⟩,by gcongr⟩
-        intro l v hfit j
-        obtain ⟨i,rfl⟩ := hr l
+        intro l hl v hfit j
+        obtain ⟨i,rfl⟩ := hr l hl
         let W := Function.update V i v
         have hw : ∀ u, Fits L (ρ u) (W u) := by
           intro u
@@ -70,5 +70,8 @@ lemma WorksUnique.play (hP : WorksUnique P q ε)
       simp only [List.length_append,List.length_singleton,Nat.cast_add,Nat.cast_one] at hh
       exact ⟨M,X,hM,hX,by linarith only [hh,hcost]⟩
   simpa using aux (q+1) L [] (by simp) h (fun _ _ => .nil)
+
+lemma WorksUnique.play (hP : WorksUnique P q ε)
+    (he : 0 < ε) (hu : ε ≤ 1) : Play n (2*ε) q := hP.playWith True he hu
 
 end CakePrecision

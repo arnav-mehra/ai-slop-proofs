@@ -5,12 +5,18 @@ open CakePrecision
 #print axioms CakePrecision.high_precision_theta
 #print axioms CakePrecision.attained
 #print axioms CakePrecision.lower_rate
+#print axioms CakePrecision.pair_lower
+#print axioms CakePrecision.needs_every_agent
+#print axioms CakePrecision.lower_rate_all
 #print axioms CakePrecision.upper_history
 #print axioms CakePrecision.lower_bits
 #check CakePrecision.general_bounds
 #check CakePrecision.high_precision_theta
 #check CakePrecision.attained
 #check CakePrecision.lower_rate
+#check CakePrecision.pair_lower
+#check CakePrecision.needs_every_agent
+#check CakePrecision.lower_rate_all
 #check CakePrecision.upper_history
 #print CakePrecision.Qperf
 #print CakePrecision.Qprop

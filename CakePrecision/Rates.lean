@@ -76,7 +76,7 @@ theorem lower_rate {P : RWProtocol n} (hn : 3000 ≤ n) (he : 0 < ε) (hu : (n:�
     linarith
   linarith only [hcost,hc,q0,mul_le_mul_of_nonneg_left he' nn]
 
-lemma high_logs (hn : 3000 ≤ n) (he : 0 < ε) (hu : (n:ℝ)^2*ε ≤ 1) :
+lemma high_logs (hn : 2 ≤ n) (he : 0 < ε) (hu : (n:ℝ)^2*ε ≤ 1) :
     (n:ℝ)*ε ≤ 1 ∧ log (1/ε) ≤ 4*difficulty n ε ∧ 1 + log (n/ε) ≤ 3*log (1/ε) := by
   have hn' : (2:ℝ) ≤ n := by exact_mod_cast (show 2 ≤ n by omega)
   have np : 0 < (n:ℝ) := by linarith

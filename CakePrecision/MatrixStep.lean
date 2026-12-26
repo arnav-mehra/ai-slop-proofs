@@ -21,14 +21,15 @@ def Directions (A : Rows b g) (c : ℕ) : Prop :=
 
 structure Cell (θ : ℝ) (A : Rows b g) (j : Fin b) (p r : ℝ) (f : Vec g) : Prop where
   safe : ∀ i, Safe θ p r (f i)
-  projected : ∀ l, dot (A l) f = if l = j then scale θ * (r-1) else 0
+  /-- Centering permits a nonzero row sum. For one block we use row sum
+      scale θ so the hidden mass is observable without a local agent. -/
+  projected : ∀ l, dot (A l) f = dot (A l) (fun _ => 1) + if l = j then scale θ * (r-1) else 0
 
 variable {θ p r x : ℝ} {A : Rows b g} {j : Fin b} {f : Vec g}
 
-lemma Cell.start (ht : 0 < θ) (hu : θ ≤ 1) (hp : 0 < p) (hle : p ≤ 1)
-    (hA : ∀ l, dot (A l) (fun _ => 1) = 0) :
+lemma Cell.start (ht : 0 < θ) (hu : θ ≤ 1) (hp : 0 < p) (hle : p ≤ 1) :
     Cell θ A j p 1 (fun _ => 1) := by
-  exact ⟨fun _ => initial ht hu hp hle,fun l => by simp [hA l]⟩
+  exact ⟨fun _ => initial ht hu hp hle,fun l => by simp⟩
 
 lemma dot_bump (a z : Vec g) (e : ℝ) :
     dot a (bump θ e z f) = dot a f + scale θ * e * dot a z := by
@@ -38,7 +39,7 @@ lemma dot_bump (a z : Vec g) (e : ℝ) :
 
 lemma Cell.project_bump (h : Cell θ A j p r f) (e : ℝ) {z : Vec g}
     (hz : ∀ l, dot (A l) z = if l = j then 1 else 0) (l : Fin b) :
-    dot (A l) (bump θ e z f) = if l = j then scale θ * (r+e-1) else 0 := by
+    dot (A l) (bump θ e z f) = dot (A l) (fun _ => 1) + if l = j then scale θ * (r+e-1) else 0 := by
   rw [dot_bump, h.projected, hz]
   split <;> ring
 

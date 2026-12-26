@@ -4,9 +4,14 @@ namespace CakePrecision
 open LeanCubic LeanCubic.UpperBound MeasureTheory Set Tile
 variable {b g c k n q : ℕ} {a θ ε : ℝ} {A : Rows b g} {L : Board b g}
 
-def Terminal (L : Board b g) (ε : ℝ) (X : Fin n → Set ℝ) :=
+/-- In the one-block game the two global agents suffice. Local roles
+    are then bookkeeping only, and impose no fairness conditions. -/
+def Covers (locals : Prop) (ρ : Fin n → Role b g) :=
+  ∀ l, (Sum.isLeft l ∨ locals) → ∃ i, ρ i = l
+
+def Terminal (L : Board b g) (ε : ℝ) (X : Fin n → Set ℝ) (locals : Prop := True) :=
   IsAllocation X ∧ IsComplete X ∧
-    ∀ l v, Fits L l v → ∀ j, |v.val (X j) - 1/n| ≤ ε
+    ∀ l, (Sum.isLeft l ∨ locals) → ∀ v, Fits L l v → ∀ j, |v.val (X j) - 1/n| ≤ ε
 
 def Continues (ρ : Fin n → Role b g) (ε : ℝ) (L : Board b g) (q : ℕ) (P : Protocol n) :=
   ∀ V : Fin n → CakeValuation, (∀ i, Fits L (ρ i) (V i)) → RWTree.Spec V (Perfect ε V) q P
@@ -28,16 +33,16 @@ lemma step_run {ρ : Fin n → Role b g} (hp : Params a θ A c k)
       ← measureReal_sdiff (Iic_subset_Iic.mpr hle) measurableSet_Iic,
       show Iic y \ Iic x = Ioc x y by ext; simp [and_comm]]
 
-lemma finish_run {ρ : Fin n → Role b g} (hr : Function.Surjective ρ)
+lemma finish_run {ρ : Fin n → Role b g} {locals : Prop} (hr : Covers locals ρ)
     (h : Arena a θ A c L) {X : Fin n → Set ℝ}
     (hs : Continues ρ ε L q (.pure X)) :
-    ∃ M Y, Arena a θ A c M ∧ Terminal M ε (n := n) Y ∧
+    ∃ M Y, Arena a θ A c M ∧ Terminal M ε (n := n) Y locals ∧
       total M (price a c k) ≤ total L (price a c k) + 64*q := by
   choose V hf hv using fun i => h.standard (ρ i)
   have base : Perfect ε V X := by cases hs V hf; assumption
   refine ⟨L,X,h,⟨base.1,base.2.1,?_⟩,by simp⟩
-  intro l v hfit j
-  obtain ⟨i,rfl⟩ := hr l
+  intro l hl v hfit j
+  obtain ⟨i,rfl⟩ := hr l hl
   let W : Fin n → CakeValuation := Function.update V i v
   have H := hs W (by
     intro w
@@ -47,10 +52,10 @@ lemma finish_run {ρ : Fin n → Role b g} (hr : Function.Surjective ρ)
   have hw : Perfect ε W X := by cases H; assumption
   simpa [W] using hw.2.2 i j
 
-theorem run {ρ : Fin n → Role b g} (hr : Function.Surjective ρ)
+theorem run {ρ : Fin n → Role b g} {locals : Prop} (hr : Covers locals ρ)
     (hp : Params a θ A c k) (h : Arena a θ A c L)
     {P : Protocol n} (hs : Continues ρ ε L q P) :
-    ∃ M X, Arena a θ A c M ∧ Terminal M ε (n := n) X ∧
+    ∃ M X, Arena a θ A c M ∧ Terminal M ε (n := n) X locals ∧
       total M (price a c k) ≤ total L (price a c k) + 64*q := by
   induction q generalizing P L with
   | zero =>
@@ -88,12 +93,14 @@ theorem run {ρ : Fin n → Role b g} (hr : Function.Surjective ρ)
         exact ⟨N,X,hn,ht,by rw [Nat.cast_succ]; linarith⟩
 
 /-- Common interface between the adversary and the two counting arguments. -/
-def Play (n : ℕ) (ε : ℝ) (q : ℕ) :=
+def PlayWith (locals : Prop) (n : ℕ) (ε : ℝ) (q : ℕ) :=
   ∀ {b g c k : ℕ} {a θ : ℝ} {A : Rows b g} {L : Board b g},
-    (ρ : Fin n → Role b g) → Function.Surjective ρ →
+    (ρ : Fin n → Role b g) → Covers locals ρ →
     Params a θ A c k → Arena a θ A c L →
-    ∃ M X, Arena a θ A c M ∧ Terminal M ε (n := n) X ∧
+    ∃ M X, Arena a θ A c M ∧ Terminal M ε (n := n) X locals ∧
       total M (price a c k) ≤ total L (price a c k) + 64*q
+
+abbrev Play := PlayWith True
 
 lemma Solves.play {P : Protocol n} (hP : Solves ε q P) : Play n ε q :=
   fun _ hr hp hL => run (P := P) hr hp hL (fun V hf => hP V (fun i => (hf i).1))

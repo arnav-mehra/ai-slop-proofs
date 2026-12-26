@@ -28,7 +28,7 @@ lemma single_strip (hp : Params a θ A c k) (j : Fin b) {x y : ℝ} (hx : 0 ≤ 
       total L (price a c k) = c * charge k (a*(y-x)) := by
   let t : Tile b g := ⟨x,y,j,fun _ => 1,1,[]⟩
   have ht : OK a θ A c t :=
-    ⟨hx,hy,hlt,Cell.start hp.ht hp.hu (mul_pos hp.ha (sub_pos.mpr hlt)) hs hp.zero,
+    ⟨hx,hy,hlt,Cell.start hp.ht hp.hu (mul_pos hp.ha (sub_pos.mpr hlt)) hs,
       by simp [t],hp.hc⟩
   refine ⟨[t],⟨by simpa,by simp [separated],by simp [t,seg]⟩,?_,?_⟩
   · intro i; cases i <;> simp [t,load,weightAt,rate,len]

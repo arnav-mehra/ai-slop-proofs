@@ -24,7 +24,7 @@ lemma local_cap (h : Arena a θ A c L) (hx : Terminal L ε X)
     (hn : 0 < n) (he : (n:ℝ)*ε ≤ 2) (t : Tile b g) (ht : t ∈ L) (j : Fin n) :
     (n:ℝ)*b*portion (X j) t ≤ 3 := by
   obtain ⟨w,hw,eq⟩ := h.standard (.inr t.tag)
-  have hv := (abs_le.mp (hx.2.2 _ _ hw j)).2
+  have hv := (abs_le.mp (hx.2.2 _ (.inr trivial) _ hw j)).2
   rw [eq _ (hx.1.1 j).measurableSet] at hv
   have hh : (b:ℝ)*portion (X j) t ≤ 1/n + ε := by
     have hl := member_le (f := ordinary (.inr t.tag) (X j))
@@ -84,12 +84,12 @@ theorem play_cubic (hn : 3000 ≤ n) (he : (n:ℝ)*ε ≤ 2)
   let c := m/32
   have hb : 0 < b := by unfold b m; omega
   have hc : 0 < c := by unfold c m; omega
-  obtain ⟨A,hz,hs⟩ := support_exists (m := m) (b := b) (by omega) (by unfold b; omega)
+  obtain ⟨A,_,hs⟩ := support_exists (m := m) (b := b) (by omega) (by unfold b; omega)
   have hp : Params b 1 A c 0 :=
-    ⟨by positivity,one_pos,le_rfl,by norm_num,by omega,hc,hz,hs.directions⟩
+    ⟨by positivity,one_pos,le_rfl,by norm_num,by omega,hc,hs.directions⟩
   obtain ⟨ρ,hr⟩ := roles_exist hp.hg (show m+m+b ≤ n by unfold b m; omega)
   obtain ⟨L,hL,hcost⟩ := arena_start (fun _ => rfl) hp hb
-  obtain ⟨M,X,hM,hX,hpay⟩ := hP ρ hr hp hL
+  obtain ⟨M,X,hM,hX,hpay⟩ := hP ρ (fun l _ => hr l) hp hL
   have hh := many_cells hM hX hb hp.hg (by unfold c; omega) (by omega) he
   have hl : (M.length:ℝ)*c ≤ total M (price b c 0) := by
     have h := tot_mono (L := M) (v := fun _ => (c:ℝ)) (w := price b c 0)

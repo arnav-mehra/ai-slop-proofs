@@ -2,6 +2,8 @@
 
 [Results.lean](CakePrecision/Results.lean) states the two bounds and proves existence of minimizers. The proof separates the valuation argument from a numerical count. The central quantity is the number of dyadic scales at which a bundle's auxiliary mass is far from an integer.
 
+The main theorem holds for every $n\ge 2$. Sections 2–5 give the many-block proof for $n\ge 3000$. Section 6 shows how a single block suffices for $2\le n<3000$. Both proofs use the same score, splitting rule and treatment of arbitrary output endpoints.
+
 ## 1. A charge for approximating one third
 
 For $k$ scales, [Digits.lean](CakePrecision/Digits.lean) uses
@@ -20,7 +22,7 @@ A positive number has a relative $1/128$ approximation with score at most eight 
 
 ## 2. A matrix that survives protected coordinates
 
-Write $m=\lfloor n/3\rfloor$, $g=2m$, $b=\lfloor m/1000\rfloor$ and $c=\lfloor m/32\rfloor$. There are $b$ local roles, each uniform on a separate block of length $1/b$, and $g$ global roles. Extra agents can repeat roles.
+For $n\ge 3000$, write $m=\lfloor n/3\rfloor$, $g=2m$, $b=\lfloor m/1000\rfloor$ and $c=\lfloor m/32\rfloor$. There are $b$ local roles, each uniform on a separate block of length $1/b$, and $g$ global roles. Extra agents can repeat roles.
 
 We need a $b\times g$ matrix $A$ whose row sums vanish. For every set of at most $c$ protected coordinates and any block $j$, there must be a vector $z$ vanishing on that set, with $\|z\|_\infty\le32$ and $Az=e_j$. We also need $\|Aw\|_1\le12\sqrt b\|w\|_\infty$.
 
@@ -73,7 +75,23 @@ Section 1 now requires at least $bk/4$ score per color. Merging cells never incr
 
 For the baseline bound, [Baseline.lean](CakePrecision/Baseline.lean) starts with one cell per block and at depth zero counts cells in place of digit scores. The local cap bounds the length assigned to one label in one cell by $3/(nb)$ when $n\eta\le2$. Combining this with the mixed-length estimate gives $nb\sum_I |I|^2\le51$. Cauchy–Schwarz forces at least $nb/51$ cells. The median charge then yields the cubic bound even when no useful dyadic scale is available.
 
-## 6. A proportional protocol
+## 6. One block and two agents
+
+When $2\le n<3000$, the formula for $b$ above would give zero blocks. [Pair.lean](CakePrecision/Pair.lean) instead sets $b=c=1$, $g=2$ and $a=n/3$. Both agents start uniform, and additional agents can repeat either role. There is no local agent. With $f_0,f_1$ the two densities and $r$ the auxiliary density, maintain
+
+$$
+\lambda r=(1+\lambda)f_0-f_1.
+$$
+
+This holds initially since all three densities equal one. To change $r$ by $u$ while preserving agent 0's density, change $f_1$ by $-\lambda u$. To preserve agent 1, change $f_0$ by $\lambda u/(1+\lambda)$. A compensating change on the sibling conserves both parent masses. The directions have norm at most one, so the envelope in Section 3 applies. Each interior endpoint triggers a split, leaving no records inside the children.
+
+After coloring the cells as in Section 4, let $v_0,v_1$ be the values of one color. Its auxiliary mass is $m=a((1+\lambda)v_0-v_1)/\lambda$. Both values are within $13\eta$ of $1/n$, so $|m-1/3|\le 39a\eta/\lambda$. At the selected depth, $2^k|m-1/3|\le1$. This recovers the target without measuring the length of the bundle.
+
+For $k\ge24$ each bundle needs score at least $k/3-1\ge7k/24$. The initial remainder contributes at most $k/2$, so even at $n=2$ the net increase is at least $nk/24$. Each query contributes at most 64. Thus $nk\le1536q$, and $n^2<3000^2$ absorbs the remaining factor in the uniform bound.
+
+For moderate precision, [every agent must be queried](CakePrecision/Pair.lean#L155) on the uniform profile whenever $1/n+\varepsilon<1$. An unqueried agent could concentrate almost all value on a positive-length output piece and retain a small uniform component. Every reply stays valid, but the piece now exceeds the allowed value. Thus $q\ge n$. The [combined estimate](CakePrecision/Pair.lean#L212) uses this bound when $\log(1/(n^{3/2}\varepsilon))\le384$ and the score argument otherwise.
+
+## 7. A proportional protocol
 
 [Bases.lean](CakePrecision/Bases.lean) invokes the pinned library's moment-rounding theorem with $n^2$ moments, one per reader and base label. Give each base the rate $1/n-\varepsilon/(2n)$ and put the remaining rate in a reserve. Rounding within $\varepsilon/(2n)$ ensures every agent values every base between $1/n-\varepsilon/n$ and $1/n$. The output records public values of the reserve components.
 
@@ -85,4 +103,4 @@ $$
 12n^3\bigl(1+\lceil\log(4n^4/\varepsilon)\rceil\bigr)+3n^2.
 $$
 
-Finally [Rates.lean](CakePrecision/Rates.lean) chooses the number of scales and converts the finite bounds to natural logarithms. For $\varepsilon\le n^{-2}$, the precision term $\log(1/(n^{3/2}\varepsilon))$ is at least one quarter of $\log(1/\varepsilon)$.
+Finally [Rates.lean](CakePrecision/Rates.lean) and [Pair.lean](CakePrecision/Pair.lean) choose the number of scales and convert the finite bounds to natural logarithms. For $\varepsilon\le n^{-2}$, the precision term $\log(1/(n^{3/2}\varepsilon))$ is at least one quarter of $\log(1/\varepsilon)$.

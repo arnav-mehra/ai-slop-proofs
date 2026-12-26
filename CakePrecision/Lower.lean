@@ -36,7 +36,7 @@ lemma price_lower (hk : k ≠ 0) (L : Board b g) (a : ℝ) (c : ℕ) (C : Tile b
   simp_rw [he]
   simp [price,charge,hk]
 
-lemma score_required (hp : Params a θ A c k) (hs : Support A c)
+lemma score_required (hz : ∀ s, dot (A s) (fun _ => 1) = 0) (hp : Params a θ A c k) (hs : Support A c)
     (h : Arena a θ A c L) (hx : Terminal L ε X) (he : 0 < ε)
     (hn : 0 < n) (hb : 0 < b) (hbn : b ≤ n) (hc : 2*c ≤ g) (hnorm : a = (n:ℝ)*b/3)
     (hk : 12 ≤ k) (hd : θ^16 = (n:ℝ)*Real.sqrt n*ε)
@@ -53,7 +53,7 @@ lemma score_required (hp : Params a θ A c k) (hs : Support A c)
   have he0 : 0 ≤ E := sum_nonneg fun _ _ => abs_nonneg _
   have ht := hp.ht
   have hab : scale θ * E ≤ (55 * θ^16) * b := by
-    apply (label_error hp hs h hx he hn hb hc hnorm hC j).trans
+    apply (label_error hz hp hs h hx he hn hb hc hnorm hC j).trans
     have hb' : Real.sqrt b ≤ Real.sqrt n := Real.sqrt_le_sqrt (by exact_mod_cast hbn)
     have hn' : 1 ≤ Real.sqrt n := Real.one_le_sqrt.mpr (by exact_mod_cast hn)
     have he' : 9*ε + 156 * Real.sqrt b * ε ≤ 165 * Real.sqrt n * ε := by
@@ -78,7 +78,7 @@ lemma roles_exist (hg : 0 < g) (hn : g + b ≤ n) :
     (show Fintype.card (Role b g) ≤ Fintype.card (Fin n) by simpa [Role])
   exact ⟨Function.invFun f,(Function.leftInverse_invFun f.injective).surjective⟩
 
-lemma charge_all (hp : Params a θ A c k) (hs : Support A c)
+lemma charge_all (hz : ∀ s, dot (A s) (fun _ => 1) = 0) (hp : Params a θ A c k) (hs : Support A c)
     (hn : 6 ≤ n) (hb : 0 < b) (hpop : g+b ≤ n) (hc : 2*c ≤ g) (hnorm : a = (n:ℝ)*b/3)
     (he : 0 < ε) (hk : 12 ≤ k) (hd : θ^16 = (n:ℝ)*Real.sqrt n*ε)
     (hscale : (2:ℝ)^k*(55*θ^16) ≤ scale θ)
@@ -87,8 +87,8 @@ lemma charge_all (hp : Params a θ A c k) (hs : Support A c)
   obtain ⟨ρ,hr⟩ := roles_exist hp.hg hpop
   obtain ⟨L,hL,hcost⟩ := arena_start (by omega) hp hb
   rw [allowance,ite_eq_right (by omega : k ≠ 0)] at hcost
-  obtain ⟨M,X,hM,hX,hpay⟩ := hP ρ hr hp hL
-  have hlow := score_required hp hs hM hX he (by omega) hb (by omega) hc hnorm hk hd hscale
+  obtain ⟨M,X,hM,hX,hpay⟩ := hP ρ (fun l _ => hr l) hp hL
+  have hlow := score_required hz hp hs hM hX he (by omega) hb (by omega) hc hnorm hk hd hscale
   have h6 : (6:ℝ) ≤ n := by exact_mod_cast hn
   have res : (c:ℝ)*(n*b)*k ≤ 384*q := by
     linarith only [hlow,hcost,hpay,mul_le_mul_of_nonneg_right h6
@@ -113,8 +113,8 @@ theorem play_lower (hn : 3000 ≤ n) (he : 0 < ε) (hk : 12 ≤ k)
     exact h16.not_ge hprec
   obtain ⟨hu,hk',hs'⟩ := precision_scale ht hk hθ
   have hp : Params ((n:ℝ)*b/3) (parameter n ε) A c k :=
-    ⟨by positivity,ht,hu,hk',by omega,hc,hz,hs.directions⟩
-  have hh := charge_all hp hs (by omega : 6 ≤ n) hb (by unfold b m; omega)
+    ⟨by positivity,ht,hu,hk',by omega,hc,hs.directions⟩
+  have hh := charge_all hz hp hs (by omega : 6 ≤ n) hb (by unfold b m; omega)
     (by unfold c; omega) rfl he hk (param_pow he) hs' hP
   have hb' : n ≤ 6000*b := by unfold b m; omega
   have hc' : n ≤ 192*c := by unfold c m; omega
