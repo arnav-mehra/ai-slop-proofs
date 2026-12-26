@@ -7,7 +7,9 @@ open Lean
 def roots : List Name :=
   [`CakePrecision.high_precision_theta, `CakePrecision.general_bounds,
    `CakePrecision.attained, `CakePrecision.upper_history, `CakePrecision.lower_rate,
-   `CakePrecision.lower_bits, `CakePrecision.Bounded.halts, `CakePrecision.UniqueCuts.leftmost]
+   `CakePrecision.lower_bits, `CakePrecision.Bounded.halts, `CakePrecision.UniqueCuts.leftmost,
+   `CakeAudit.paper_bounds, `CakeAudit.density_lower,
+   `CakeAudit.general_paper_bounds, `CakeAudit.nonempty_inputs]
 
 def permitted : List Name := [`propext, `Classical.choice, `Quot.sound]
 
@@ -34,7 +36,7 @@ def collect (env : Kernel.Environment) : IO (Std.HashMap Name ConstantInfo) := d
 
 def main : IO Unit := do
   initSearchPath (← findSysroot)
-  let source ← importModules #[{ module := `CakePrecision }] {}
+  let source ← importModules #[{ module := `Audit }] {}
   let closure ← collect source.toKernelEnv
   IO.println s!"Replaying {closure.size} declarations with Lean {Lean.versionString}"
   (← IO.getStdout).flush

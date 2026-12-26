@@ -1,4 +1,4 @@
-import CakePrecision
+import Audit
 
 open CakePrecision
 #print axioms CakePrecision.general_bounds
@@ -33,3 +33,16 @@ open CakePrecision
 #print axioms CakePrecision.UniqueCuts.leftmost
 #check CakePrecision.Bounded.halts
 #check CakePrecision.UniqueCuts.leftmost
+
+#print CakeAudit.piece
+#print CakeAudit.meets
+#print CakeAudit.mark
+#print CakeAudit.Pass
+#check CakeAudit.paper_bounds
+#check CakeAudit.density_lower
+#check CakeAudit.general_paper_bounds
+#check CakeAudit.nonempty_inputs
+#print axioms CakeAudit.paper_bounds
+#print axioms CakeAudit.density_lower
+#print axioms CakeAudit.general_paper_bounds
+#print axioms CakeAudit.nonempty_inputs

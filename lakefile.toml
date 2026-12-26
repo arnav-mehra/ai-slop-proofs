@@ -1,6 +1,6 @@
 name = "CakePrecision"
 version = "1.0.0"
-defaultTargets = ["CakePrecision"]
+defaultTargets = ["CakePrecision", "Audit"]
 
 [[require]]
 name = "lean_cubic"
@@ -10,3 +10,6 @@ subDir = "cubic_cake_cutting/lean"
 
 [[lean_lib]]
 name = "CakePrecision"
+
+[[lean_lib]]
+name = "Audit"
