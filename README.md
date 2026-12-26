@@ -2,6 +2,8 @@
 
 ## High-precision cake cutting
 
+[**The query complexity of high-precision cake cutting**](paper/high-precision-cake-cutting.pdf) is a three-page note covering prior bounds, pseudocode for the upper bound, and the lower-bound proof sketch. [Typst source](paper/high-precision-cake-cutting.typ)
+
 For every integer $n \ge 3000$ and real $0 < \varepsilon \le n^{-2}$, the deterministic Robertson–Webb query complexities of **additive ε-perfection** and **additive ε-perfection with exact proportionality** satisfy
 
 $$
