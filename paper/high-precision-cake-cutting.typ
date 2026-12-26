@@ -7,7 +7,7 @@
 #let faint = rgb("#ebf4f2")
 #let hair = rgb("#b3c8c8")
 #let repo = "https://github.com/arnav-mehra/ai-slop-proofs"
-#let sha = "5c637344d0ca1a6943e751fa673a4f8224d0c141"
+#let sha = "515fa92d814e13e6ff0a956ce472a2ebe085c503"
 #let base = repo + "/blob/" + sha + "/"
 #let lean(file, body) = link(base + "CakePrecision/" + file + ".lean", body)
 #let mp = "https://proceedings.neurips.cc/paper_files/paper/2025/file/4e275ba8056d85a088ecf26403142b1b-Paper-Conference.pdf"
@@ -55,7 +55,7 @@
 
 = The query complexity of high-precision cake cutting
 
-*Abstract.* Dividing a cake so everyone values every share within $epsilon$ of $1\/n$ requires $Theta(n^3 log(1\/epsilon))$ queries for $0 < epsilon <= n^(-2)$. Adding exact proportionality costs no extra asymptotic factor. At $epsilon=1\/n^2$ this takes $Theta(log n)$ times as many queries as #link(ef)[exact envy-freeness], which requires $Theta(n^3)$.
+*Abstract.* For every $n>=2$ and $0 < epsilon <= n^(-2)$, making every agent value every share within $epsilon$ of $1\/n$ takes $Theta(n^3 log(1\/epsilon))$ queries. Exact proportionality adds no asymptotic cost. At $epsilon=1\/n^2$ this takes $Theta(log n)$ times as many queries as #link(ef)[exact envy-freeness], which requires $Theta(n^3)$.
 
 == 1. Model and result
 Each agent $i$ has a normalized nonatomic measure $V_i$ on $[0,1]$. A deterministic Robertson–Webb protocol asks one agent to value an interval or to mark an endpoint giving a feasible target value from a specified start. We count worst-case queries. Computation is free. The output is a complete partition $X_1, dots, X_n$ into finite unions of intervals with unrestricted endpoints.
@@ -63,14 +63,14 @@ Each agent $i$ has a normalized nonatomic measure $V_i$ on $[0,1]$. A determinis
 For *$epsilon$-perfection*, we require $abs(V_i (X_j) - 1\/n) <= epsilon$ for every $i,j$. Call the minimum query budget $perf$. For $prop$, we also require *exact proportionality*, $V_i (X_i) >= 1\/n$ for every $i$.
 
 #panel[
-  *Theorem.* For $n >= 3000$ and $0 < epsilon <= n^(-2)$, uniformly in both parameters,
+  *Theorem.* For $n >= 2$ and $0 < epsilon <= n^(-2)$, uniformly in both parameters,
   $ (n^3 log(1\/epsilon))/(8 dot 10^12) <= perf (n,epsilon) <= prop (n,epsilon) <= 180 n^3 log(1\/epsilon). $
-  The #link(base+"Audit.lean#L367")[lower bound] holds even for strictly positive piecewise-constant densities and leftmost cuts. The upper bound allows any valid cut reply.
+  The #link(base+"Audit.lean#L365")[lower bound] holds even for strictly positive piecewise-constant densities and leftmost cuts. The upper bound allows any valid cut reply.
 ]
 
-For the same $n$ and $0 < epsilon <= 1\/n$, the #lean("Results")[general bounds] are
+For $n>=2$ and $0 < epsilon <= 1\/n$ with $epsilon < 1\/2$, the #lean("Results")[general bounds] are
 $ Omega(n^3 (1+ log_+ (1/(n^(3\/2) epsilon)))) <= perf <= prop <= O(n^3 log(n\/epsilon)), $
-where $log$ is natural and $log_+ x = max(0,log x)$. A logarithmic gap remains at $epsilon=1\/n$.
+where $log$ is natural and $log_+ x = max(0,log x)$. At $n=2$, $epsilon=1\/2$, every partition is $epsilon$-perfect. At $epsilon=1\/n$ the gap grows as $log n$.
 
 == 2. Prior work and the matching lower bound
 #block(above:8pt,below:8pt)[
@@ -90,11 +90,11 @@ where $log$ is natural and $log_+ x = max(0,log x)$. A logarithmic gap remains a
 ]
 #small[“Both” includes exact proportionality. The first count follows #link(bn+"#page=6")[Brânzei–Nisan, Cor. 1]. The last row combines two results.]
 
-*Combining earlier results.* #link(az+"#page=25")[Aziz’s Lemma 10] gives $n$ shares worth at most $1\/n$ each to every agent, with residue worth at most $epsilon$ to each. For each agent the deficits sum to the residue value. The #link(mp+"#page=7")[Mehra–Psomas rule] uses this residue to ensure proportionality. No share can miss $1\/n$ by more than $epsilon$.
+*Combining earlier results.* #link(az+"#page=25")[Aziz’s Lemma 10] gives $n$ shares worth at most $1\/n$ each to every agent, with residue worth at most $epsilon$ to each. Each agent’s deficits sum to their value of the residue. The #link(mp+"#page=7")[Mehra–Psomas rule] uses it to ensure proportionality while preserving $epsilon$-perfection.
 
-*Earlier lower bounds.* Write $L=log(1\/epsilon)$. In an $epsilon$-perfect division, any two agents’ values for their own shares differ by at most $2epsilon$. The equitability bound of #link(pw+"#page=4")[Procaccia and Wang (2017)] therefore gives $Omega(L\/(log L))$ queries with unrestricted cuts. The #link(bn+"#page=4")[$Omega(L)$ two-agent bound] assumes two cuts. When $epsilon <= 1\/(2n)$ and $n>=3$, both guarantees imply HCR-2. Each agent values their own bundle together with any other at least $1\/(n-1)$. Thus #link(mp+"#page=21")[Mehra and Psomas, Thm. 6] give $Omega(n^2)$ queries.
+*Earlier lower bounds.* Write $L=log(1\/epsilon)$. Own-share values differ by at most $2epsilon$ under $epsilon$-perfection, so #link(pw+"#page=4")[Procaccia and Wang (2017)] give $Omega(L\/(log L))$ queries via equitability. The #link(bn+"#page=4")[$Omega(L)$ two-agent bound] assumes two cuts. For $n>=3$ and $epsilon <= 1\/(2n)$, proportionality plus $epsilon$-perfection implies HCR-2. Each agent values their share together with any other at least $1\/(n-1)$. Thus #link(mp+"#page=21")[Mehra and Psomas, Thm. 6] give $Omega(n^2)$ queries.
 
-*Contribution.* Our #lean("Lower")[lower bound] shows why $n^3$ and $L$ multiply at high precision. There are $Theta(n^2)$ targets, each requiring $Theta(L)$ binary scales. A constant increase in the total score costs $Omega(n)$ queries on average.
+*Contribution.* Our #lean("Lower")[lower bound] combines $Theta(n^2)$ targets, $Theta(L)$ binary scales per target and $Omega(n)$ queries per unit of progress on average. Even #lean("Pair")[two agents] require $Omega(L)$ queries with unrestricted cuts.
 
 #v(1fr)
 #small[AI-assisted draft. The linked Lean files contain the complete proofs. This note gives the algorithm and proof ideas.]
@@ -149,30 +149,32 @@ Every bundle contains a base. Summing the lower bound $1\/n-epsilon\/n$ over the
 
 #set text(size:11pt)
 #set par(leading:0.46em,spacing:0.84em,justify:true)
-*Proof sketch.* Each query can return a real number to arbitrary precision. How can precision still be costly? The adversary forces one target per block and bundle, then limits how many targets each query can help.
+*Proof sketch.* The adversary limits how many binary scales a real-valued reply can resolve.
 
 == Why each split needs many queries
-Use $b=Theta(n)$ equal blocks $I_r$, one local agent uniform on each block, and $g=Theta(n)$ initially uniform global agents. Fill spare slots with duplicates. #lean("Unique")[Mix] in an $epsilon$ fraction of uniform measure to make cuts unique. Removing it changes any value by at most $epsilon$, so we analyze the original measures with tolerance $eta=2epsilon$.
+For $n>=3000$, divide the cake into $b=floor(n\/3000)$ equal blocks $I_r$. Use one local agent uniform on each block and $g=Theta(n)$ initially uniform global agents. Duplicate roles as needed. #lean("Unique")[Mix] in an $epsilon$ fraction of uniform measure for unique cuts. Removing it increases the tolerance to $eta=2epsilon$.
 
-Each global query records its agent at up to two endpoints inside cells. After $c=Theta(n)$ records in one cell ($c<=g\/2$), #lean("Record")[split at the median] and discard boundary records. Each child inherits at most $c\/2$ records, so $q$ queries allow at most $4q\/c$ splits. Preserve all parent values and every recorded agent’s density there.
+Record the global agent at each interior query endpoint. After $c=Theta(n)$ records in a cell ($c<=g\/2$), #lean("Record")[split at the median] and discard boundary records. Each child inherits at most $c\/2$ records, so $q$ queries allow at most $4q\/c$ splits. Preserve all parent values and every recorded agent’s density there.
 
-*Arbitrary output endpoints.* For each bundle $X_j$, consider cells with positive length inside and outside it. In all such cells where a global agent has no record, move that agent’s mass entirely inside $X_j$ or entirely outside it. Both choices preserve every reply. The values differ by at most $2eta$. Each cell has at least $g\/2$ unrecorded agents of density at least $1\/2$. Summing over agents bounds the #lean("Geometry")[total length of these cells] by $8eta$ per bundle.
+*Arbitrary endpoints.* A cell is mixed for bundle $X_j$ if it has positive length inside and outside $X_j$. In every mixed cell where a global agent has no record, move that agent’s mass entirely inside $X_j$ or entirely outside. Both choices preserve all replies, so their values differ by at most $2eta$. Each cell has at least $g\/2$ unrecorded agents of density at least $1\/2$. Summing bounds the #lean("Geometry")[mixed length] by $8eta$ per bundle.
 
-*The cubic baseline.* Start with one cell per block and keep densities fixed. The local agent limits any bundle to length $(1\/n+eta)\/b <=3\/(n b)$ per cell. A cell $C$ thus meets at least $n b abs(C)\/3$ bundles in positive length. Counting its length once per such bundle gives $(n b\/3) sum_C abs(C)^2 <=1+8 n eta <=17$. Cauchy–Schwarz forces at least $n b\/51$ cells, so reaching them from $b$ cells #lean("Baseline")[costs $Omega(n^3)$ queries].
+*The cubic baseline.* Start with one cell per block and fixed densities. The local agent caps each bundle’s length there at $(1\/n+eta)\/b<=3\/(n b)$. A cell $C$ meets at least $n b abs(C)\/3$ bundles. Counting its length for each gives $(n b\/3) sum_C abs(C)^2 <=1+8 n eta <=17$. Cauchy–Schwarz forces at least $n b\/51$ cells, #lean("Baseline")[costing $Omega(n^3)$ queries].
 
 == Forcing a third in every block
-Take $D=n^(3\/2) eta$ sufficiently small. Set $a=n b\/3$, $lambda=D^(1\/4)\/64$ and write $v(C)$ for the global masses. A #lean("Embedding")[scaled sign matrix] $A$ of size $b times g$ satisfies $A one=0$ and $norm(A w)_1 <=12 sqrt(b) norm(w)_infinity$. Each unit vector $e_r$ has a #lean("Directions")[preimage] $z$ with $A z=e_r$, $norm(z)_infinity <=32$ and zeros on any $c$ specified coordinates. This protects the recorded agents.
+For small $D=n^(3\/2) eta$, set $a=n b\/3$ and $lambda=D^(1\/4)\/64$. A $b times g$ #lean("Embedding")[scaled sign matrix] $A$ satisfies $A one=0$ and $norm(A w)_1 <=12 sqrt(b) norm(w)_infinity$. Each $e_r$ has a #lean("Directions")[preimage] $z$ with $A z=e_r$, $norm(z)_infinity <=32$ and zeros on any $c$ specified coordinates. This protects recorded agents.
 
-Keep $A v(C)$ supported on coordinate $r$ in block $I_r$. Define $M(C)=a(abs(C)+(A v(C))_r\/lambda)$. Assign each cell to one bundle occupying positive length there. Each bundle changes in length by at most $8eta$ and in each global value by at most $12eta$, since global densities stay below $3\/2$.
+Let $v(C)$ be the global values of cell $C$ in block $I_r$. Keep $A v(C)$ supported on coordinate $r$ and define $M(C)=a(abs(C)+(A v(C))_r\/lambda)$. Assign each cell to a bundle occupying positive length there. This changes each bundle’s length by at most $8eta$ and each global value by at most $12eta$.
 
-The target length per block is $1\/(n b)$, and $A$ sends the constant target vector to zero. Thus the #lean("Readout")[sum of $M(C)$] for bundle $j$ in block $r$, denoted $m_(r j)$, has target $a\/(n b)=1\/3$. For $k=floor(log_2 (1\/D)\/16)$ we get
+The target length is $1\/(n b)$ per block. Since $A$ sends constant vectors to zero, the #lean("Readout")[sum of $M(C)$] for bundle $j$ in block $r$, denoted $m_(r j)$, has target $1\/3$. For $k=floor(log_2 (1\/D)\/16)$,
 $ sum_(r=1)^b abs(m_(r j)-1/3) <= (a eta (9+156 sqrt(b)))/lambda <= b dot 2^(-k). $
 
 == Counting binary scales
-The binary expansion of $1\/3$ repeats forever. Every $2^t\/3$ lies at distance $1\/3$ from an integer. Summing these distances over $k$ scales gives a #lean("Digits")[score] that is large near $1\/3$.
+Every $2^t\/3$ is $1\/3$ from an integer. Summing distances over $k$ scales gives the #lean("Digits")[score]
 $ S_k (x) = sum_(t=0)^(k-1) dist(2^t x,ZZ) >= k/3 - 2^k abs(x-1/3). $
-Start with mass-one cells of length $1\/a$ and at most one remainder per block. At each split, #lean("Split")[round the shorter child’s mass] to at most eight significant binary digits. For a change $Delta$, add $(lambda Delta\/a)z$ to its global values and subtract that vector from its sibling. An #lean("Envelope")[invariant] keeps global densities in $[1\/2,3\/2]$. Tiny children with $a abs(C)<D^4$ already score at most one and need no adjustment.
+Start with cells of mass one and at most one remainder per block. At a split, #lean("Split")[round the shorter child’s mass] to eight binary digits of precision. To shift its mass by $Delta$, transfer $(lambda Delta\/a)z$ from its sibling’s global values. The #lean("Envelope")[densities] stay in $[1\/2,3\/2]$. If $a abs(C)<D^4$, no rounding is needed.
 
-Each power of two scores at most one. By subadditivity, the shorter child scores at most eight, so a split adds at most sixteen. Merging cells cannot raise the score. The error bound costs at most one score unit per block on average. Comparing the required score to the initial remainders and $4q\/c$ possible splits gives
+A power of two scores at most one. Subadditivity bounds each split’s gain by sixteen and prevents any gain from merging. Comparing the required score with the initial score and splits gives
 $ n b (k\/3 - 1) <= b k\/2 + 64 q\/c. $
-Thus $q=Omega(n^3 k)$. The cubic baseline and $log(1\/(n^(3\/2) epsilon))>= L\/4$ give the #lean("Rates")[result] for $epsilon <= n^(-2)$.
+Thus $q=Omega(n^3 k)$. The cubic baseline and $log(1\/(n^(3\/2) epsilon))>= L\/4$ give the #lean("Rates")[high-precision bound].
+
+*#lean("Pair")[The two-agent construction.]* For $2<=n<3000$, take $b=c=1$ and two global agents, duplicating roles as needed. Set $M(C)=a((1+lambda)v_0(C)-v_1(C))\/lambda$. At each split adjust only the unqueried agent’s density. At bundle values $v_0=v_1=1\/n$ the target is $a\/n=1\/3$ without a local agent. Each value is within $13eta$ of its target after coloring, so the mass error is at most $39a eta\/lambda<=2^(-k)$. For $k>=24$, we get $n k<=1536q$ and use $n^2<3000^2$. At lower precision, $q>=n$ because a skipped agent could concentrate nearly all value on one bundle.
