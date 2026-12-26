@@ -1,0 +1,12 @@
+name = "CakePrecision"
+version = "1.0.0"
+defaultTargets = ["CakePrecision"]
+
+[[require]]
+name = "lean_cubic"
+git = "https://github.com/YQL-Skorpion/cubic-EF-cake-cutting-slop"
+rev = "480925fa8f2acbafdc7b56118721337415340ef8"
+subDir = "cubic_cake_cutting/lean"
+
+[[lean_lib]]
+name = "CakePrecision"
