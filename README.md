@@ -2,7 +2,7 @@
 
 ## High-precision cake cutting
 
-[**The query complexity of high-precision cake cutting**](paper/high-precision-cake-cutting.pdf) is a three-page note covering prior bounds, pseudocode for the upper bound, and the lower-bound proof sketch. [Typst source](paper/high-precision-cake-cutting.typ)
+[**The query complexity of high-precision cake cutting**](paper/high-precision-cake-cutting.pdf) gives the prior bounds, the recursive algorithm and both proofs. Section 8 maps the claims to the Lean declarations. [Typst source](paper/high-precision-cake-cutting.typ)
 
 For every integer $n \ge 2$ and real $0 < \varepsilon \le n^{-2}$, the deterministic Robertson–Webb query complexities of **additive ε-perfection** and **additive ε-perfection with exact proportionality** satisfy
 
@@ -13,7 +13,7 @@ $$
 \le 180 n^3 \log(1/\varepsilon).
 $$
 
-The constants are deliberately loose. [The main Lean theorem](CakePrecision/Results.lean#L50) is `CakePrecision.high_precision_theta`. Its only hypotheses concern $n$ and $\varepsilon$. The logarithm is natural.
+The paper writes $Q_{\rm both}$ for the quantity called $Q_{\rm prop}$ here. The constants are deliberately loose. [The main Lean theorem](CakePrecision/Results.lean#L50) is `CakePrecision.high_precision_theta`. Its only hypotheses concern $n$ and $\varepsilon$. The logarithm is natural.
 
 This includes **two agents with unrestricted cuts**. Both problems then have query complexity $\Theta(\log(1/\varepsilon))$ for $0<\varepsilon\le 1/4$. The [two-agent construction](CakePrecision/Pair.lean) uses a weighted difference of two valuations to track the mass of a bundle. For one agent the entire cake can be assigned without a query.
 
@@ -31,15 +31,17 @@ The [specification audit](AUDIT.md) restates both bounds using an explicit query
 
 ### Wider precision range
 
-For $n\ge 2$, $0 < \varepsilon \le 1/n$ and $\varepsilon<1/2$, `general_bounds` proves
+For $n\ge 2$, $0 < \varepsilon \le 1/n$ and $\varepsilon<1/2$, [the sharp bounds theorem](CakePrecision/Endpoint.lean#L47) proves
 
 $$
 \frac{n^3}{2\cdot10^{12}}\left(1+\max\left(0,\log\frac{1}{n^{3/2}\varepsilon}\right)\right)
 \le Q_{\rm perf} \le Q_{\rm prop}
-\le 60 n^3(1+\log(n/\varepsilon)).
+\le n^3\left(133+16\log\frac{1}{n\varepsilon}\right).
 $$
 
-The only excluded endpoint is $n=2$, $\varepsilon=1/2$. There every bundle value lies within $1/2$ of $1/2$, so perfection alone costs zero queries. For growing $n$, a logarithmic gap remains at $\varepsilon=1/n$. The theorem `attained` proves that both minima used in the statement are attained.
+At $\varepsilon=1/n$ the [cubic endpoint theorem](CakePrecision/Endpoint.lean#L62) gives $n^3/(2\cdot10^{12}) \le Q_{\rm perf}\le Q_{\rm prop}<129n^3$ for $n\ge 3$. For $n=2$, $\varepsilon=1/2$, [perfection alone costs zero queries](CakePrecision/Endpoint.lean#L78).
+
+For every fixed $\alpha>3/2$, [both rates match](CakePrecision/Endpoint.lean#L101) for $0<\varepsilon\le n^{-\alpha}$, with constants depending on $\alpha$. At $\varepsilon=n^{-3/2}$ the unrestricted bounds still run from $\Omega(n^3)$ to $O(n^3\log n)$. The theorem `attained` proves that both minima used in the statement are attained.
 
 ### Verify locally
 
@@ -49,7 +51,7 @@ Install [Elan](https://github.com/leanprover/elan) and Git. From this directory 
 ./verify.sh
 ```
 
-The first run fetches Lean 4.36.0, the locked dependencies, and the mathlib binary cache. Allow several gigabytes of disk space. The script builds the library, prints the theorem statements and relevant definitions with [Check.lean](Check.lean), and runs [Replay.lean](Replay.lean). The replay collects the dependency closure of eleven results from the main development and four audit results, rejects nonstandard axioms and unsafe or partial declarations, and checks their proof terms in an initially empty Lean kernel environment. Its axiom allowlist consists of `propext`, `Classical.choice`, and `Quot.sound`.
+The first run fetches Lean 4.36.0, the locked dependencies, and the mathlib binary cache. Allow several gigabytes of disk space. The script builds the library, prints the theorem statements and relevant definitions with [Check.lean](Check.lean), and runs [Replay.lean](Replay.lean). The replay collects the dependency closure of seventeen results from the main development and four audit results, rejects nonstandard axioms and unsafe or partial declarations, and checks their proof terms in an initially empty Lean kernel environment. Its axiom allowlist consists of `propext`, `Classical.choice`, and `Quot.sound`.
 
 The verification establishes the formal statements. It does not establish research priority or substitute for review of the modeling choices. The [proof guide](PROOF.md) describes the main ideas and the changes from the informal argument.
 

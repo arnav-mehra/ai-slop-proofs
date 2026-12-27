@@ -384,14 +384,14 @@ theorem general_paper_bounds (hn : 2 ≤ n) (he : 0 < ε) (hu : (n:ℝ)*ε ≤ 1
       (n:ℝ)^3 * (1 + max 0 (Real.log (1 / ((n:ℝ)*Real.sqrt n*ε)))) ≤
         2000000000000 * q) ∧
     (∃ (q : ℕ) (step : List ℝ → RWAction n),
-      (q:ℝ) ≤ 60 * (n:ℝ)^3 * (1 + Real.log (n/ε)) ∧
+      (q:ℝ) ≤ (133 + 16 * Real.log (1 / ((n:ℝ)*ε))) * (n:ℝ)^3 ∧
       ∀ V : Vals n, normalized V → ∀ left, Pass left true ε step V q []) := by
   constructor
   · intro q step h
     exact lower_rate_all hn he hu hhalf (densityBridge (P := ⟨step⟩) h)
   · have hpos : 0 < n := by omega
     obtain ⟨_,⟨P,hP⟩,_⟩ := attained hpos he (eps_le hpos he hu)
-    exact ⟨Qprop n ε,P.step,(general_bounds hn he hu hhalf).2.2,
+    exact ⟨Qprop n ε,P.step,refined_upper hn he hu,
       fun V hn' left => runUpper (hP V hn') left⟩
 
 end CakeAudit

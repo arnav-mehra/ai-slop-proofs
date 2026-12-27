@@ -6,6 +6,12 @@ open Lean
 
 def roots : List Name :=
   [`CakePrecision.high_precision_theta, `CakePrecision.general_bounds,
+   `CakePrecision.refined_upper,
+   `CakePrecision.sharp_bounds,
+   `CakePrecision.fixed_power,
+   `CakePrecision.endpoint_upper,
+   `CakePrecision.cubic_endpoint,
+   `CakePrecision.half_free,
    `CakePrecision.attained, `CakePrecision.upper_history, `CakePrecision.lower_rate,
    `CakePrecision.pair_lower, `CakePrecision.needs_every_agent, `CakePrecision.lower_rate_all,
    `CakePrecision.lower_bits, `CakePrecision.Bounded.halts, `CakePrecision.UniqueCuts.leftmost,

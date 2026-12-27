@@ -1,6 +1,6 @@
 # Proof guide
 
-[Results.lean](CakePrecision/Results.lean) states the two bounds and proves existence of minimizers. The proof separates the valuation argument from a numerical count. The central quantity is the number of dyadic scales at which a bundle's auxiliary mass is far from an integer.
+[Endpoint.lean](CakePrecision/Endpoint.lean) gives the refined bound and cubic endpoint. [Results.lean](CakePrecision/Results.lean) gives the uniform high-precision estimate and proves existence of minimizers. The proof separates the valuation argument from a numerical count. The central quantity is the number of dyadic scales at which a bundle's auxiliary mass is far from an integer.
 
 The main theorem holds for every $n\ge 2$. Sections 2–5 give the many-block proof for $n\ge 3000$. Section 6 shows how a single block suffices for $2\le n<3000$. Both proofs use the same score, splitting rule and treatment of arbitrary output endpoints.
 
@@ -91,7 +91,27 @@ For $k\ge24$ each bundle needs score at least $k/3-1\ge7k/24$. The initial remai
 
 For moderate precision, [every agent must be queried](CakePrecision/Pair.lean#L155) on the uniform profile whenever $1/n+\varepsilon<1$. An unqueried agent could concentrate almost all value on a positive-length output piece and retain a small uniform component. Every reply stays valid, but the piece now exceeds the allowed value. Thus $q\ge n$. The [combined estimate](CakePrecision/Pair.lean#L212) uses this bound when $\log(1/(n^{3/2}\varepsilon))\le384$ and the score argument otherwise.
 
-## 7. A proportional protocol
+## 7. Balanced recursion and the cubic endpoint
+
+The paper uses the following protocol. [Trays.lean](CakePrecision/Trays.lean) represents disjoint interval lists with all their public readings. A weighted median of half-value marks splits a cell's total value $W=\sum_i V_i$ into two weights in $[W/4,3W/4]$. [Grid.lean](CakePrecision/Grid.lean) applies this to every cell above $H=1/(16n)$. Every new cell has weight greater than $H/4$, allowing at most $64n^2$ cells and a budget of $128n^3$ queries for initialization.
+
+[Float rounding](CakePrecision/Floating.lean) starts with a fractional binary choice on each cell of weight at most $h$. For $f$ active cells the agent rows whose active coefficients sum to more than $h$ number fewer than $f$. Sparsify those rows exactly, freeze integral cells, and recurse. On the other rows both the desired and final values on the active cells lie in $[0,h]$. Thus the final error is at most $h$ per row.
+
+[Refine.lean](CakePrecision/Refine.lean) first keeps every row exact, leaving at most $n$ active cells. Bisect those and inherit the fractions. After $J=\lceil 4\log(1/(n\varepsilon))\rceil$ rounds each remaining active cell has weight at most $\varepsilon/16$. Round it with the other active cells using the preceding lemma. One such binary selection costs at most $2Jn^2$ queries.
+
+[Shares.lean](CakePrecision/Shares.lean) uses two selections in sequence. For a group of size $k$ and child sizes $a,b$ put $\beta=n\varepsilon/8$, $p=(a-\beta)/k$ and $q=(b-\beta)/k$. Select fraction $p$ of the parent and then fraction $q/(1-p)$ of the complement. Both bases have error at most $\varepsilon/8$. [Fronts.lean](CakePrecision/Fronts.lean) takes the $a$-th earliest mark on the reserve, spending at most $2n$ queries. [Divide.lean](CakePrecision/Divide.lean) proves that each member of a child of size $s$ values its piece at least $s/n$. For all observers the deviation from $s/n$ is at most $(2/3+5/16)\varepsilon$.
+
+[Balanced.lean](CakePrecision/Balanced.lean) recurses to obtain the joint guarantee with a budget of
+
+$$
+128n^3+(n-1)(4Jn^2+2n)<(129+4J)n^3.
+$$
+
+[Endpoint.lean](CakePrecision/Endpoint.lean) takes $J=0$ at $\varepsilon=1/n$ and combines the general estimate with the lower proof. It also covers the zero-query perfection exception at $n=2$, $\varepsilon=1/2$.
+
+## 8. Earlier simultaneous rounding protocol
+
+The original high-precision theorem also has an independent upper proof using simultaneous rounding.
 
 [Bases.lean](CakePrecision/Bases.lean) invokes the pinned library's moment-rounding theorem with $n^2$ moments, one per reader and base label. Give each base the rate $1/n-\varepsilon/(2n)$ and put the remaining rate in a reserve. Rounding within $\varepsilon/(2n)$ ensures every agent values every base between $1/n-\varepsilon/n$ and $1/n$. The output records public values of the reserve components.
 

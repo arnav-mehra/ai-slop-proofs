@@ -1,6 +1,18 @@
 import Audit
 
 open CakePrecision
+#check CakePrecision.refined_upper
+#print axioms CakePrecision.refined_upper
+#check CakePrecision.sharp_bounds
+#print axioms CakePrecision.sharp_bounds
+#check CakePrecision.fixed_power
+#print axioms CakePrecision.fixed_power
+#check CakePrecision.endpoint_upper
+#print axioms CakePrecision.endpoint_upper
+#check CakePrecision.cubic_endpoint
+#print axioms CakePrecision.cubic_endpoint
+#check CakePrecision.half_free
+#print axioms CakePrecision.half_free
 #print axioms CakePrecision.general_bounds
 #print axioms CakePrecision.high_precision_theta
 #print axioms CakePrecision.attained

@@ -1,2 +1,2 @@
-import CakePrecision.Results
+import CakePrecision.Endpoint
 import CakePrecision.Termination
